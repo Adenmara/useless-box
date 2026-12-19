@@ -17,9 +17,6 @@ uint16_t stepperPawAngle = 0;
 long lastMoveStartStepperPaw = 0;
 bool stepperPawMoving = false;
 
-
-
-
 // Switch
 #define Switch 17
 #define switchWaitTime 200
@@ -36,16 +33,16 @@ uint8_t animRng = 0;
 
 
 double animationStepperHead[][20] = {
-  {0.0, 0.6, 0.0, -1},
-  {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, -1}
+  {0.0, 0.6, 0.0, 0.0, -1},
+  {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1}
 };
 double animationStepperPaw[][20] = {
-  {0.0, 0.0, 0.0, -1},
-  {0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -1}
+  {0.0, 0.0, 0.0, 0.0, -1},
+  {0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1}
 };
 double animationPause[][20] = {
-  {0, 1500, 3000},
-  {0, 1000, 1500, 500, 500, 1000}
+  {0, 1500, 3000, 1000},
+  {0, 1000, 1500, 500, 500, 1000, 1000}
 };
 
 
@@ -66,17 +63,24 @@ void stepperMove(uint8_t stepper, uint16_t microsecs, long *lastMoveStart, bool 
 
 }
 
+// Light Sleep Mode
+void enterSleep() {
+  Serial.println("Entering sleep mode...");
+  Serial.flush();
+  esp_sleep_enable_gpio_wakeup();
+  gpio_wakeup_enable((gpio_num_t)Switch, GPIO_INTR_LOW_LEVEL);
+  esp_light_sleep_start();
+}
+
 
 
 void setup() {
   Serial.begin(9600);
-  while (!Serial) {
-    ; // wait for serial port to connect. Needed for native USB
-  }
   Serial.println("Stepper Motor Control");
   pinMode(StepperHead, OUTPUT);
   pinMode(StepperPaw, OUTPUT);
   pinMode(Switch, INPUT_PULLUP);
+  enterSleep();
 }
 
 void loop() {
@@ -96,13 +100,16 @@ void loop() {
       if (animationStepperHead[animRng][animIndex] == -1 || animationStepperPaw[animRng][animIndex] == -1) {        
         inAnimation = false;
         Serial.println("Animation finished");
+        enterSleep();
       }      
     }        
   }
   else {
     if (millis() - lastSwitchTime >= switchWaitTime) {
       lastSwitchTime = millis();
+      Serial.println("Waiting for switch press...");
       if (digitalRead(Switch) == LOW) {
+        Serial.println("Woke up from sleep mode");
         inAnimation = true;
         animIndex = 0;
         animRng = random(0, sizeof(animationPause) / sizeof(animationPause[0]));
