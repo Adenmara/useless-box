@@ -3,19 +3,19 @@
 // Stepper Motors
 #define MicrosFreq 20000
 
-#define Stepper1 4
-#define Stepper1Min 500
-#define Stepper1Max 2500
-uint16_t stepper1Angle = 0;
-long lastMoveStart1 = 0;
-bool stepper1Moving = false;
+#define StepperHead 4
+#define StepperHeadMin 500
+#define StepperHeadMax 800
+uint16_t stepperHeadAngle = 0;
+long lastMoveStartStepperHead = 0;
+bool stepperHeadMoving = false;
 
-#define Stepper2 16
-#define Stepper2Min 500
-#define Stepper2Max 800
-uint16_t stepper2Angle = 0;
-long lastMoveStart2 = 0;
-bool stepper2Moving = false;
+#define StepperPaw 16
+#define StepperPawMin 500
+#define StepperPawMax 2500
+uint16_t stepperPawAngle = 0;
+long lastMoveStartStepperPaw = 0;
+bool stepperPawMoving = false;
 
 
 
@@ -32,11 +32,21 @@ bool inAnimation = false;
 uint16_t animWaitTime;
 long lastAnimWait = 0;
 uint8_t animIndex = 0;
+uint8_t animRng = 0;
 
 
-double catPeakAnglesStepper1[] = {0, 0.1, 0}; //tbd
-double catPeakAnglesStepper2[] = {0.5, 1, 0}; //tbd
-double catPeakPauses[] = {0, 1500, 5000}; //tbd
+double animationStepperHead[][20] = {
+  {0.0, 0.6, 0.0, -1},
+  {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, -1}
+};
+double animationStepperPaw[][20] = {
+  {0.0, 0.0, 0.0, -1},
+  {0.0, 0.0, 0.0, 1.0, 0.0, 0.0, -1}
+};
+double animationPause[][20] = {
+  {0, 1500, 3000},
+  {0, 1000, 1500, 500, 500, 1000}
+};
 
 
 void stepperMove(uint8_t stepper, uint16_t microsecs, long *lastMoveStart, bool *stepperMoving) {
@@ -60,27 +70,30 @@ void stepperMove(uint8_t stepper, uint16_t microsecs, long *lastMoveStart, bool 
 
 void setup() {
   Serial.begin(9600);
+  while (!Serial) {
+    ; // wait for serial port to connect. Needed for native USB
+  }
   Serial.println("Stepper Motor Control");
-  pinMode(Stepper1, OUTPUT);
-  pinMode(Stepper2, OUTPUT);
+  pinMode(StepperHead, OUTPUT);
+  pinMode(StepperPaw, OUTPUT);
   pinMode(Switch, INPUT_PULLUP);
 }
 
 void loop() {
   
   if (inAnimation) {    
-    if (millis() - lastAnimWait >= catPeakPauses[animIndex]) {
+    if (millis() - lastAnimWait >= animationPause[animRng][animIndex]) {
       lastAnimWait = millis();
-      stepper1Angle = catPeakAnglesStepper1[animIndex] * (Stepper1Max - Stepper1Min) + Stepper1Min;
-      stepper2Angle = catPeakAnglesStepper2[animIndex] * (Stepper2Max - Stepper2Min) + Stepper2Min;
+      stepperHeadAngle = animationStepperHead[animRng][animIndex] * (StepperHeadMax - StepperHeadMin) + StepperHeadMin;
+      stepperPawAngle = animationStepperPaw[animRng][animIndex] * (StepperPawMax - StepperPawMin) + StepperPawMin;
       Serial.print("Animation step: ");
-      Serial.println(animIndex);
-      Serial.print("Stepper1 angle: ");
-      Serial.println(stepper1Angle);
-      Serial.print("Stepper2 angle: ");
-      Serial.println(stepper2Angle);
+      Serial.println(animIndex + 1);
+      Serial.print("StepperHead angle: ");
+      Serial.println(stepperHeadAngle);
+      Serial.print("StepperPaw angle: ");
+      Serial.println(stepperPawAngle);
       animIndex++;      
-      if (animIndex > sizeof(catPeakAnglesStepper1) / sizeof(catPeakAnglesStepper1[0])) {        
+      if (animationStepperHead[animRng][animIndex] == -1 || animationStepperPaw[animRng][animIndex] == -1) {        
         inAnimation = false;
         Serial.println("Animation finished");
       }      
@@ -92,12 +105,18 @@ void loop() {
       if (digitalRead(Switch) == LOW) {
         inAnimation = true;
         animIndex = 0;
-        Serial.println("Switch pressed, starting animation");
+        animRng = random(0, sizeof(animationPause) / sizeof(animationPause[0]));
+        Serial.print("Selecting random animation from range: ");
+        Serial.print(0);
+        Serial.print(" to ");
+        Serial.println(sizeof(animationPause) / sizeof(animationPause[0]) - 1);
+        Serial.print("Selected animation index: ");
+        Serial.println(animRng);
       }
     }
   }  
-  stepperMove(Stepper1, stepper1Angle, &lastMoveStart1, &stepper1Moving);
-  stepperMove(Stepper2, stepper2Angle, &lastMoveStart2, &stepper2Moving);
+  stepperMove(StepperHead, stepperHeadAngle, &lastMoveStartStepperHead, &stepperHeadMoving);
+  stepperMove(StepperPaw, stepperPawAngle, &lastMoveStartStepperPaw, &stepperPawMoving);
 }
 
 
