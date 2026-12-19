@@ -59,7 +59,6 @@ void stepperMove(uint8_t stepper, uint16_t microsecs, long *lastMoveStart, bool 
       (*stepperMoving) = false;
     }
   }
-
 }
 
 // Light Sleep Mode
@@ -71,7 +70,7 @@ void enterSleep() {
   esp_light_sleep_start();
 }
 
-void animationloop() {
+void animationLoop() {
   if (inAnimation) {    
     if (millis() - lastAnimWait >= animationPause[animRng][animIndex]) {
       lastAnimWait = millis();
@@ -121,7 +120,7 @@ void setup() {
 }
 
 void loop() {
-  animationloop();  
+  animationLoop();  
   stepperMove(StepperHead, stepperHeadAngle, &lastMoveStartStepperHead, &stepperHeadMoving);
   stepperMove(StepperPaw, stepperPawAngle, &lastMoveStartStepperPaw, &stepperPawMoving);
 }
