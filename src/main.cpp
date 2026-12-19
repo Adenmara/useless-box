@@ -20,31 +20,30 @@ bool stepperPawMoving = false;
 // Switch
 #define Switch 17
 #define switchWaitTime 200
-
 long lastSwitchTime = 0;
 
-// Animations
+// Animation
 bool inAnimation = false;
-
 uint16_t animWaitTime;
 long lastAnimWait = 0;
 uint8_t animIndex = 0;
 uint8_t animRng = 0;
 
-
+// Stepper Head Moves
 double animationStepperHead[][20] = {
-  {0.0, 0.6, 0.0, 0.0, -1},
-  {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1}
+  {0.0, 0.6, 0.0, 0.0, -1}, // Peak
+  {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1} // Neutral Close
 };
+// Stepper Paw Moves
 double animationStepperPaw[][20] = {
-  {0.0, 0.0, 0.0, 0.0, -1},
-  {0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1}
+  {0.0, 0.0, 0.0, 0.0, -1}, //Peak
+  {0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1} // Neutral Close
 };
+// Animation Pauses in ms
 double animationPause[][20] = {
-  {0, 1500, 3000, 1000},
-  {0, 1000, 1500, 500, 500, 1000, 1000}
+  {0, 1500, 3000, 1000}, // Peak
+  {0, 1000, 1500, 500, 500, 1000, 1000} // Neutral Close
 };
-
 
 void stepperMove(uint8_t stepper, uint16_t microsecs, long *lastMoveStart, bool *stepperMoving) {
   long currentTime = micros();
@@ -72,19 +71,7 @@ void enterSleep() {
   esp_light_sleep_start();
 }
 
-
-
-void setup() {
-  Serial.begin(9600);
-  Serial.println("Stepper Motor Control");
-  pinMode(StepperHead, OUTPUT);
-  pinMode(StepperPaw, OUTPUT);
-  pinMode(Switch, INPUT_PULLUP);
-  enterSleep();
-}
-
-void loop() {
-  
+void animationloop() {
   if (inAnimation) {    
     if (millis() - lastAnimWait >= animationPause[animRng][animIndex]) {
       lastAnimWait = millis();
@@ -122,6 +109,19 @@ void loop() {
       }
     }
   }  
+}
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("Stepper Motor Control");
+  pinMode(StepperHead, OUTPUT);
+  pinMode(StepperPaw, OUTPUT);
+  pinMode(Switch, INPUT_PULLUP);
+  enterSleep();
+}
+
+void loop() {
+  animationloop();  
   stepperMove(StepperHead, stepperHeadAngle, &lastMoveStartStepperHead, &stepperHeadMoving);
   stepperMove(StepperPaw, stepperPawAngle, &lastMoveStartStepperPaw, &stepperPawMoving);
 }
