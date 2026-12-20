@@ -18,7 +18,7 @@ long lastMoveStartStepperPaw = 0;
 bool stepperPawMoving = false;
 
 // Switch
-#define Switch 17
+#define Switch 2
 #define switchWaitTime 200
 long lastSwitchTime = 0;
 
@@ -64,10 +64,9 @@ void stepperMove(uint8_t stepper, uint16_t microsecs, long *lastMoveStart, bool 
 // Light Sleep Mode
 void enterSleep() {
   Serial.println("Entering sleep mode...");
-  Serial.flush();
-  esp_sleep_enable_gpio_wakeup();
-  gpio_wakeup_enable((gpio_num_t)Switch, GPIO_INTR_LOW_LEVEL);
-  esp_light_sleep_start();
+  Serial.flush();  
+  esp_sleep_enable_ext0_wakeup((gpio_num_t)Switch, 1);
+  esp_deep_sleep_start();
 }
 
 void animationLoop() {
@@ -94,7 +93,7 @@ void animationLoop() {
     if (millis() - lastSwitchTime >= switchWaitTime) {
       lastSwitchTime = millis();
       Serial.println("Waiting for switch press...");
-      if (digitalRead(Switch) == LOW) {
+      if (digitalRead(Switch) == HIGH) {
         Serial.println("Woke up from sleep mode");
         inAnimation = true;
         animIndex = 0;
@@ -106,6 +105,9 @@ void animationLoop() {
         Serial.print("Selected animation index: ");
         Serial.println(animRng);
       }
+      else {        
+        enterSleep();
+      }
     }
   }  
 }
@@ -115,8 +117,7 @@ void setup() {
   Serial.println("Stepper Motor Control");
   pinMode(StepperHead, OUTPUT);
   pinMode(StepperPaw, OUTPUT);
-  pinMode(Switch, INPUT_PULLUP);
-  enterSleep();
+  pinMode(Switch, INPUT_PULLDOWN);
 }
 
 void loop() {
