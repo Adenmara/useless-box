@@ -70,48 +70,56 @@ void enterSleep() {
   esp_deep_sleep_start();
 }
 
+void doAnimation() {
+  if (millis() - lastAnimWait >= animationPause[animRng][animIndex]) {
+    lastAnimWait = millis();
+    stepperHeadAngle = animationStepperHead[animRng][animIndex] * (StepperHeadMax - StepperHeadMin) + StepperHeadMin;
+    stepperPawAngle = animationStepperPaw[animRng][animIndex] * (StepperPawMax - StepperPawMin) + StepperPawMin;
+    Serial.print("Animation step: ");
+    Serial.println(animIndex + 1);
+    Serial.print("StepperHead angle: ");
+    Serial.println(stepperHeadAngle);
+    Serial.print("StepperPaw angle: ");
+    Serial.println(stepperPawAngle);
+    animIndex++;      
+    if (animationStepperHead[animRng][animIndex] == -1 || animationStepperPaw[animRng][animIndex] == -1) {    
+      digitalWrite(StepperHeadEnablePin, false);    
+      inAnimation = false;
+      Serial.println("Animation finished");
+      enterSleep();
+    }      
+  }
+}
+
+void checkSwitch() {
+  if (millis() - lastSwitchTime >= switchWaitTime) {
+    lastSwitchTime = millis();
+    Serial.println("Waiting for switch press...");
+    if (digitalRead(Switch) == HIGH) {
+      Serial.println("Woke up from sleep mode");
+      digitalWrite(StepperHeadEnablePin, true);
+      inAnimation = true;
+      animIndex = 0;
+      animRng = random(0, sizeof(animationPause) / sizeof(animationPause[0]));
+      Serial.print("Selecting random animation from range: ");
+      Serial.print(0);
+      Serial.print(" to ");
+      Serial.println(sizeof(animationPause) / sizeof(animationPause[0]) - 1);
+      Serial.print("Selected animation index: ");
+      Serial.println(animRng);
+    }
+    else {        
+      enterSleep();
+    }
+  }
+}
+
 void animationLoop() {
   if (inAnimation) {    
-    if (millis() - lastAnimWait >= animationPause[animRng][animIndex]) {
-      lastAnimWait = millis();
-      stepperHeadAngle = animationStepperHead[animRng][animIndex] * (StepperHeadMax - StepperHeadMin) + StepperHeadMin;
-      stepperPawAngle = animationStepperPaw[animRng][animIndex] * (StepperPawMax - StepperPawMin) + StepperPawMin;
-      Serial.print("Animation step: ");
-      Serial.println(animIndex + 1);
-      Serial.print("StepperHead angle: ");
-      Serial.println(stepperHeadAngle);
-      Serial.print("StepperPaw angle: ");
-      Serial.println(stepperPawAngle);
-      animIndex++;      
-      if (animationStepperHead[animRng][animIndex] == -1 || animationStepperPaw[animRng][animIndex] == -1) {    
-        digitalWrite(StepperHeadEnablePin, false);    
-        inAnimation = false;
-        Serial.println("Animation finished");
-        enterSleep();
-      }      
-    }        
+    doAnimation();      
   }
   else {
-    if (millis() - lastSwitchTime >= switchWaitTime) {
-      lastSwitchTime = millis();
-      Serial.println("Waiting for switch press...");
-      if (digitalRead(Switch) == HIGH) {
-        Serial.println("Woke up from sleep mode");
-        digitalWrite(StepperHeadEnablePin, true);
-        inAnimation = true;
-        animIndex = 0;
-        animRng = random(0, sizeof(animationPause) / sizeof(animationPause[0]));
-        Serial.print("Selecting random animation from range: ");
-        Serial.print(0);
-        Serial.print(" to ");
-        Serial.println(sizeof(animationPause) / sizeof(animationPause[0]) - 1);
-        Serial.print("Selected animation index: ");
-        Serial.println(animRng);
-      }
-      else {        
-        enterSleep();
-      }
-    }
+    checkSwitch();
   }  
 }
 
