@@ -30,26 +30,51 @@ long lastAnimWait = 0;
 uint8_t animIndex = 0;
 uint8_t animRng = 0;
 
-// Stepper Head Moves: 0.6 = Peaking;0.9 = needed for Paw Out; 1.0 = Fully Open
-double animationStepperHead[][20] = {
+// Stepper Head Moves: 0.6 = Peaking; 0.9 = needed for Paw Out; 1.0 = Fully Open
+double animationStepperHead[][40] = {
   {0.0, 0.6, 0.0, 0.0, -1}, // 00. Peak: 4 Steps
   {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 01. Neutral Close: 7 Steps
   {0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 02. Angry Off x3: 10 Steps
-  {0.0, 0.9, 0.9, 0.9, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1} // 03. Faint: 10 Steps
+  {0.0, 0.9, 0.9, 0.9, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 03. Faint: 10 Steps
+  {0.0, 0.6, 0.9, 0.9, 0.8, 1.0, 0.0, 0.0, -1}, // 04. Curious: 8 Steps
+  {0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, -1}, // 05. Annoyed: 8 Steps
+  {0.0, 0.6, 0.9, 0.6, 0.9, 0.6, 0.9, 1.0, 1.0, 0.0, 0.0, -1}, // 06. Hesitant: 12 Steps
+  {0.0, 0.6, 1.0, 1.0, 0.6, 1.0, 1.0, 1.0, 0.6, 1.0, 0.0, 0.0, -1}, // 07. Panic: 12 Steps
+  {0.0, 0.6, 1.0, 1.0, 0.9, 0.6, 1.0, 0.0, 0.0, 0.0, -1}, // 08. Fake Out: 10 Steps
+  {0.0, 0.6, 0.9, 1.0, 1.0, 1.0, 1.0, 0.6, 0.0, 0.0, -1}, // 09. Dramatic: 10 Steps
+  {0.0, 0.6, 1.0, 0.9, 1.0, 0.6, 0.0, 0.0, 0.0, -1} // 10. Exhausted: 9 Steps
 };
+
+
 // Stepper Paw Moves: 0.7 = lay on On switch; 0.8 = lay on Off switch; 1.0 = Enough Power to turn Switch off
-double animationStepperPaw[][20] = {
+double animationStepperPaw[][40] = {
   {0.0, 0.0, 0.0, 0.0, -1}, // 00. Peak: 4 Steps
   {0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // 01. Neutral Close: 7 Steps
   {0.0, 0.0, 1.0, 0.5, 1.0, 0.5, 0.8, 0.5, 0.0, 0.0, -1}, // 02. Angry Off x3: 10 Steps
-  {0.0, 0.0, 0.7, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1} // 03. Faint: 10 Steps
+  {0.0, 0.0, 0.7, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1}, // 03. Faint: 10 Steps
+  {0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // 04. Curious: 8 Steps
+  {0.0, 0.0, 0.8, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // 05. Annoyed: 8 Steps
+  {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // 06. Hesitant: 12 Steps
+  {0.0, 0.0, 0.5, 0.8, 0.5, 0.8, 0.5, 1.0, 0.7, 0.0, 0.0, 0.0, -1}, // 07. Panic: 12 Steps
+  {0.0, 0.0, 0.5, 0.7, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, -1}, // 08. Fake Out: 10 Steps
+  {0.0, 0.0, 0.0, 0.5, 0.7, 1.0, 0.0, 0.0, 0.0, 0.0, -1}, // 09. Dramatic: 10 Steps
+  {0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, -1} // 10. Exhausted: 9 Steps
 };
+
+
 // Animation Pauses in ms (Pauses happen before each animation)
-double animationPause[][20] = {
+double animationPause[][40] = {
   {0, 1500, 3000, 1000}, // 00. Peak: 4 Steps
   {0, 1000, 1500, 500, 500, 1000, 1000}, // 01. Neutral Close: 7 Steps
   {0, 500, 500, 500, 150, 150, 150, 750, 500, 500}, // 02. Angry Off x3: 10 Steps
-  {0, 1500, 1000, 2000, 1000, 2000, 500, 500, 500, 500} // 03. Faint: 10 Steps
+  {0, 1500, 1000, 2000, 1000, 2000, 500, 500, 500, 500}, // 03. Faint: 10 Steps
+  {0, 1000, 500, 1000, 1500, 500, 500, 1000}, // 04. Curious: 8 Steps
+  {0, 300, 200, 150, 100, 300, 500, 500}, // 05. Annoyed: 8 Steps
+  {0, 1000, 500, 1000, 300, 1000, 300, 500, 200, 500, 1000, 500}, // 06. Hesitant: 12 Steps
+  {0, 200, 150, 100, 100, 100, 100, 150, 200, 100, 500, 500}, // 07. Panic: 12 Steps
+  {0, 1000, 500, 500, 1000, 500, 300, 500, 500, 1000}, // 08. Fake Out: 10 Steps
+  {0, 1500, 1000, 2000, 1000, 500, 200, 200, 500, 1000}, // 09. Dramatic: 10 Steps
+  {0, 2000, 1500, 1000, 2000, 1000, 1000, 1000, 1000} // 10. Exhausted: 9 Steps
 };
 
 const uint8_t animMin = 0;
