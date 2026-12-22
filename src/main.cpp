@@ -32,19 +32,25 @@ uint8_t animRng = 0;
 
 // Stepper Head Moves
 double animationStepperHead[][20] = {
-  {0.0, 0.6, 0.0, 0.0, -1}, // Peak
-  {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1} // Neutral Close
+  {0.0, 0.6, 0.0, 0.0, -1}, // Peak: 4 Steps
+  {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // Neutral Close: 7 Steps
+  {0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, -1} // Angry Off x3: 10 Steps
 };
-// Stepper Paw Moves
+// Stepper Paw Moves: 0.8 = lay on Off switch; 1.0 = Enough Power to turn Switch off
 double animationStepperPaw[][20] = {
-  {0.0, 0.0, 0.0, 0.0, -1}, //Peak
-  {0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1} // Neutral Close
+  {0.0, 0.0, 0.0, 0.0, -1}, //Peak: 4 Steps
+  {0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // Neutral Close: 7 Steps
+  {0.0, 0.0, 1.0, 0.5, 1.0, 0.5, 0.8, 0.5, 0.0, 0.0, -1} // Angry Off x3: 10 Steps
 };
 // Animation Pauses in ms
 double animationPause[][20] = {
-  {0, 1500, 3000, 1000}, // Peak
-  {0, 1000, 1500, 500, 500, 1000, 1000} // Neutral Close
+  {0, 1500, 3000, 1000}, // Peak: 4 Steps
+  {0, 1000, 1500, 500, 500, 1000, 1000}, // Neutral Close: 7 Steps
+  {0, 500, 500, 500, 150, 150, 150, 750, 500, 500} // Angry Off x3: 10 Steps
 };
+
+const uint8_t animMin = 0;
+const uint8_t animMax = sizeof(animationPause) / sizeof(animationPause[0]);
 
 void stepperMove(uint8_t stepper, uint16_t microsecs, long *lastMoveStart, bool *stepperMoving) {
   long currentTime = micros();
@@ -100,11 +106,11 @@ void checkSwitch() {
       digitalWrite(StepperHeadEnablePin, true);
       inAnimation = true;
       animIndex = 0;
-      animRng = random(0, sizeof(animationPause) / sizeof(animationPause[0]));
+      animRng = random(animMin, animMax);
       Serial.print("Selecting random animation from range: ");
-      Serial.print(0);
+      Serial.print(animMin);
       Serial.print(" to ");
-      Serial.println(sizeof(animationPause) / sizeof(animationPause[0]) - 1);
+      Serial.println(animMax - 1);
       Serial.print("Selected animation index: ");
       Serial.println(animRng);
     }
