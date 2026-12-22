@@ -30,23 +30,26 @@ long lastAnimWait = 0;
 uint8_t animIndex = 0;
 uint8_t animRng = 0;
 
-// Stepper Head Moves
+// Stepper Head Moves: 0.6 = Peaking;0.9 = needed for Paw Out; 1.0 = Fully Open
 double animationStepperHead[][20] = {
-  {0.0, 0.6, 0.0, 0.0, -1}, // Peak: 4 Steps
-  {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // Neutral Close: 7 Steps
-  {0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, -1} // Angry Off x3: 10 Steps
+  {0.0, 0.6, 0.0, 0.0, -1}, // 00. Peak: 4 Steps
+  {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 01. Neutral Close: 7 Steps
+  {0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 02. Angry Off x3: 10 Steps
+  {0.0, 0.9, 0.9, 0.9, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1} // 03. Faint: 10 Steps
 };
-// Stepper Paw Moves: 0.8 = lay on Off switch; 1.0 = Enough Power to turn Switch off
+// Stepper Paw Moves: 0.7 = lay on On switch; 0.8 = lay on Off switch; 1.0 = Enough Power to turn Switch off
 double animationStepperPaw[][20] = {
-  {0.0, 0.0, 0.0, 0.0, -1}, //Peak: 4 Steps
-  {0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // Neutral Close: 7 Steps
-  {0.0, 0.0, 1.0, 0.5, 1.0, 0.5, 0.8, 0.5, 0.0, 0.0, -1} // Angry Off x3: 10 Steps
+  {0.0, 0.0, 0.0, 0.0, -1}, // 00. Peak: 4 Steps
+  {0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // 01. Neutral Close: 7 Steps
+  {0.0, 0.0, 1.0, 0.5, 1.0, 0.5, 0.8, 0.5, 0.0, 0.0, -1}, // 02. Angry Off x3: 10 Steps
+  {0.0, 0.0, 0.7, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1} // 03. Faint: 10 Steps
 };
-// Animation Pauses in ms
+// Animation Pauses in ms (Pauses happen before each animation)
 double animationPause[][20] = {
-  {0, 1500, 3000, 1000}, // Peak: 4 Steps
-  {0, 1000, 1500, 500, 500, 1000, 1000}, // Neutral Close: 7 Steps
-  {0, 500, 500, 500, 150, 150, 150, 750, 500, 500} // Angry Off x3: 10 Steps
+  {0, 1500, 3000, 1000}, // 00. Peak: 4 Steps
+  {0, 1000, 1500, 500, 500, 1000, 1000}, // 01. Neutral Close: 7 Steps
+  {0, 500, 500, 500, 150, 150, 150, 750, 500, 500}, // 02. Angry Off x3: 10 Steps
+  {0, 1500, 1000, 2000, 1000, 2000, 500, 500, 500, 500} // 03. Faint: 10 Steps
 };
 
 const uint8_t animMin = 0;
