@@ -4,6 +4,7 @@
 #define MicrosFreq 20000
 
 #define StepperHead 4
+#define StepperHeadEnablePin 5
 #define StepperHeadMin 500
 #define StepperHeadMax 800
 uint16_t stepperHeadAngle = 0;
@@ -82,7 +83,8 @@ void animationLoop() {
       Serial.print("StepperPaw angle: ");
       Serial.println(stepperPawAngle);
       animIndex++;      
-      if (animationStepperHead[animRng][animIndex] == -1 || animationStepperPaw[animRng][animIndex] == -1) {        
+      if (animationStepperHead[animRng][animIndex] == -1 || animationStepperPaw[animRng][animIndex] == -1) {    
+        digitalWrite(StepperHeadEnablePin, false);    
         inAnimation = false;
         Serial.println("Animation finished");
         enterSleep();
@@ -95,6 +97,7 @@ void animationLoop() {
       Serial.println("Waiting for switch press...");
       if (digitalRead(Switch) == HIGH) {
         Serial.println("Woke up from sleep mode");
+        digitalWrite(StepperHeadEnablePin, true);
         inAnimation = true;
         animIndex = 0;
         animRng = random(0, sizeof(animationPause) / sizeof(animationPause[0]));
@@ -116,6 +119,7 @@ void setup() {
   Serial.begin(9600);
   Serial.println("Stepper Motor Control");
   pinMode(StepperHead, OUTPUT);
+  pinMode(StepperHeadEnablePin, OUTPUT);
   pinMode(StepperPaw, OUTPUT);
   pinMode(Switch, INPUT_PULLDOWN);
 }
