@@ -132,10 +132,12 @@ void doAnimation() {
     Serial.println(stepperPawAngle);
     animIndex++;      
     if (animationStepperHead[animRng][animIndex] == -1 || animationStepperPaw[animRng][animIndex] == -1) {    
-      digitalWrite(StepperHeadEnablePin, false);    
       inAnimation = false;
       Serial.println("Animation finished");
-      enterSleep();
+      if (!digitalRead(Switch) == HIGH) {
+        digitalWrite(StepperHeadEnablePin, false);
+        enterSleep();
+      }
     }      
   }
 }
@@ -145,7 +147,6 @@ void checkSwitch() {
     lastSwitchTime = millis();
     Serial.println("Waiting for switch press...");
     if (digitalRead(Switch) == HIGH) {
-      Serial.println("Woke up from sleep mode");
       digitalWrite(StepperHeadEnablePin, true);
       inAnimation = true;
       animIndex = 0;
