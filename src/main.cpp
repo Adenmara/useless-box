@@ -13,7 +13,7 @@ bool stepperHeadMoving = false;
 
 #define StepperPaw 16
 #define StepperPawMin 500
-#define StepperPawMax 2500
+#define StepperPawMax 2300
 uint16_t stepperPawAngle = 0;
 long lastMoveStartStepperPaw = 0;
 bool stepperPawMoving = false;
@@ -36,18 +36,18 @@ double animationStepperHead[][40] = {
   {0.0, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 01. Neutral Close: 7 Steps
   {0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 02. Angry Off x3: 10 Steps
   {0.0, 0.9, 0.9, 0.9, 0.6, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 03. Faint: 10 Steps
-  {0.0, 0.6, 0.9, 0.9, 0.8, 1.0, 0.0, 0.0, -1}, // 04. Curious: 8 Steps
-  {0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, -1}, // 05. Annoyed: 8 Steps
+  {0.0, 0.6, 0.9, 1.0, 0.9, 1.0, 0.0, 0.0, -1}, // 04. Curious: 8 Steps
+  {0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 05. Annoyed: 8 Steps
   {0.0, 0.6, 0.9, 0.6, 0.9, 0.6, 0.9, 1.0, 1.0, 0.0, 0.0, -1}, // 06. Hesitant: 12 Steps
-  {0.0, 0.6, 1.0, 1.0, 0.6, 1.0, 1.0, 1.0, 0.6, 1.0, 0.0, 0.0, -1}, // 07. Panic: 12 Steps
+  {0.0, 0.6, 1.0, 1.0, 0.6, 1.0, 1.0, 1.0, 0.9, 1.0, 0.0, 0.0, -1}, // 07. Panic: 12 Steps
   {0.0, 0.6, 1.0, 1.0, 0.9, 0.6, 1.0, 0.0, 0.0, 0.0, -1}, // 08. Fake Out: 10 Steps
   {0.0, 0.6, 0.9, 1.0, 1.0, 1.0, 1.0, 0.6, 0.0, 0.0, -1}, // 09. Dramatic: 10 Steps
   {0.0, 0.6, 1.0, 0.9, 1.0, 0.6, 0.0, 0.0, 0.0, -1}, // 10. Exhausted: 9 Steps
-  {0.0, 0.6, 0.9, 1.0, 1.0, 1.0, 0.9, 1.0, 1.0, 0.0, 0.0, -1}, // 11. Rebel: 11 Steps
-  {0.0, 0.6, 0.0, 0.6, 0.0, 0.6, 0.9, 0.9, 1.0, 1.0, 1.0, 0.9, 0.0, 0.0, -1}, // 12. Peekaboo: 14 Steps
+  {0.0, 0.6, 0.9, 1.0, 1.0, 1.0, 0.9, 1.0, 1.0, 0.9, 0.0, 0.0, -1}, // 11. Rebel: 12 Steps
+  {0.0, 0.6, 0.0, 0.6, 0.0, 0.6, 0.9, 0.9, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, -1}, // 12. Peekaboo: 14 Steps
   {0.0, 0.6, 0.9, 0.6, 0.9, 0.6, 0.0, 0.0, 0.0, -1}, // 13. Nope: 9 Steps
-  {0.0, 0.6, 1.0, 0.8, 1.0, 0.8, 1.0, 0.8, 1.0, 0.9, 1.0, 1.0, 0.0, 0.0, -1}, // 14. Machine Gun: 14 Steps
-  {0.0, 0.6, 0.9, 0.6, 0.9, 0.9, 1.0, 1.0, 0.9, 0.0, 0.0, -1}// 15. Sleepy: 11 Steps
+  {0.0, 0.6, 1.0, 0.9, 1.0, 0.9, 1.0, 0.9, 1.0, 0.9, 1.0, 1.0, 0.9, 0.0, 0.0, -1}, // 14. Machine Gun: 15 Steps
+  {0.0, 0.6, 0.9, 0.6, 0.9, 0.9, 1.0, 1.0, 0.9, 0.9, 0.0, 0.0, -1}// 15. Sleepy: 12 Steps
 };
 
 
@@ -60,15 +60,15 @@ double animationStepperPaw[][40] = {
   {0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // 04. Curious: 8 Steps
   {0.0, 0.0, 0.8, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // 05. Annoyed: 8 Steps
   {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // 06. Hesitant: 12 Steps
-  {0.0, 0.0, 0.5, 0.8, 0.5, 0.8, 0.5, 1.0, 0.7, 0.0, 0.0, 0.0, -1}, // 07. Panic: 12 Steps
+  {0.0, 0.0, 0.5, 0.8, 0.5, 0.8, 0.5, 1.0, 0.6, 0.0, 0.0, 0.0, -1}, // 07. Panic: 12 Steps
   {0.0, 0.0, 0.5, 0.7, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, -1}, // 08. Fake Out: 10 Steps
   {0.0, 0.0, 0.0, 0.5, 0.7, 1.0, 0.0, 0.0, 0.0, 0.0, -1}, // 09. Dramatic: 10 Steps
   {0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0, 0.0, -1}, // 10. Exhausted: 9 Steps  
-  {0.0, 0.0, 0.0, 0.5, 0.7, 1.0, 0.5, 0.8, 1.0, 0.0, 0.0, -1}, // 11. Rebel: 11 Steps
+  {0.0, 0.0, 0.0, 0.5, 0.7, 1.0, 0.5, 0.8, 0.9, 0.0, 0.0, 0.0, -1}, // 11. Rebel: 12 Steps
   {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.7, 1.0, 0.0, 0.0, 0.0, -1}, // 12. Peekaboo: 14 Steps
   {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1}, // 13. Nope: 9 Steps
-  {0.0, 0.0, 0.5, 1.0, 0.5, 1.0, 0.5, 1.0, 0.5, 0.8, 0.5, 1.0, 0.0, 0.0, -1}, // 14. Machine Gun: 14 Steps
-  {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.7, 1.0, 0.0, 0.0, -1} // 15. Sleepy: 11 Steps
+  {0.0, 0.0, 0.5, 1.0, 0.5, 1.0, 0.5, 1.0, 0.5, 0.8, 0.5, 1.0, 0.0, 0.0, 0.0, -1}, // 14. Machine Gun: 15 Steps
+  {0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.5, 0.7, 1.0, 0.0, 0.0, 0.0, -1} // 15. Sleepy: 12 Steps
 };
 
 
@@ -76,20 +76,20 @@ double animationStepperPaw[][40] = {
 double animationPause[][40] = {
   {0, 1500, 3000, 1000}, // 00. Peak: 4 Steps
   {0, 1000, 1500, 500, 500, 1000, 1000}, // 01. Neutral Close: 7 Steps
-  {0, 500, 500, 500, 150, 150, 150, 750, 500, 500}, // 02. Angry Off x3: 10 Steps
-  {0, 1500, 1000, 2000, 1000, 2000, 500, 500, 500, 500}, // 03. Faint: 10 Steps
+  {0, 500, 500, 500, 150, 150, 150, 750, 500, 1000}, // 02. Angry Off x3: 10 Steps
+  {0, 1500, 1000, 2000, 1000, 2000, 500, 500, 500, 1000}, // 03. Faint: 10 Steps
   {0, 1000, 500, 1000, 1500, 500, 500, 1000}, // 04. Curious: 8 Steps
-  {0, 300, 200, 150, 100, 300, 500, 500}, // 05. Annoyed: 8 Steps
-  {0, 1000, 500, 1000, 300, 1000, 300, 500, 200, 500, 1000, 500}, // 06. Hesitant: 12 Steps
-  {0, 200, 150, 100, 100, 100, 100, 150, 200, 100, 500, 500}, // 07. Panic: 12 Steps
+  {0, 300, 200, 150, 100, 300, 500, 1000}, // 05. Annoyed: 8 Steps
+  {0, 1000, 500, 1000, 300, 1000, 300, 500, 200, 500, 1000, 1000}, // 06. Hesitant: 12 Steps
+  {0, 250, 200, 150, 150, 150, 150, 200, 250, 150, 500, 1000}, // 07. Panic: 12 Steps
   {0, 1000, 500, 500, 1000, 500, 300, 500, 500, 1000}, // 08. Fake Out: 10 Steps
   {0, 1500, 1000, 2000, 1000, 500, 200, 200, 500, 1000}, // 09. Dramatic: 10 Steps
   {0, 2000, 1500, 1000, 2000, 1000, 1000, 1000, 1000}, // 10. Exhausted: 9 Steps  
-  {0, 500, 500, 300, 200, 250, 200, 300, 250, 500, 1000}, // 11. Rebel: 11 Steps
-  {0, 1000, 300, 500, 300, 500, 1000, 500, 500, 200, 200, 200, 500, 1000}, // 12. Peekaboo: 14 Steps
+  {0, 500, 500, 300, 200, 250, 200, 300, 250, 500, 500, 1000}, // 11. Rebel: 12 Steps
+  {0, 1000, 300, 500, 300, 500, 1000, 500, 500, 200, 200, 250, 500, 1000}, // 12. Peekaboo: 14 Steps
   {0, 1000, 500, 300, 500, 300, 200, 500, 1000}, // 13. Nope: 9 Steps
-  {0, 300, 150, 150, 150, 150, 150, 150, 200, 300, 200, 250, 500, 1000}, // 14. Machine Gun: 14 Steps
-  {0, 2000, 1500, 1000, 1500, 2000, 1000, 500, 250, 1000, 1500} // 15. Sleepy: 11 Steps
+  {0, 300, 200, 200, 200, 200, 200, 200, 250, 350, 250, 300, 500, 500, 1000}, // 14. Machine Gun: 15 Steps
+  {0, 2000, 1500, 1000, 1500, 2000, 1000, 500, 250, 1000, 1000, 1500} // 15. Sleepy: 12 Steps
 };
 
 const uint8_t animMin = 0;
@@ -125,7 +125,11 @@ void doAnimation() {
     stepperHeadAngle = animationStepperHead[animRng][animIndex] * (StepperHeadMax - StepperHeadMin) + StepperHeadMin;
     stepperPawAngle = animationStepperPaw[animRng][animIndex] * (StepperPawMax - StepperPawMin) + StepperPawMin;
     Serial.print("Animation step: ");
-    Serial.println(animIndex + 1);
+    Serial.print(animIndex + 1);
+    Serial.print(" | Head: ");
+    Serial.print(animationStepperHead[animRng][animIndex]);
+    Serial.print(" | Paw: ");
+    Serial.println(animationStepperPaw[animRng][animIndex]);
     animIndex++;      
     if (animationStepperHead[animRng][animIndex] == -1 || animationStepperPaw[animRng][animIndex] == -1) {    
       inAnimation = false;
@@ -171,6 +175,7 @@ void animationLoop() {
 
 void setup() {
   Serial.begin(9600);
+  delay(100);
   Serial.println("Stepper Motor Control");
   pinMode(StepperHead, OUTPUT);
   pinMode(StepperHeadEnablePin, OUTPUT);
