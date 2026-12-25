@@ -126,15 +126,11 @@ void doAnimation() {
     stepperPawAngle = animationStepperPaw[animRng][animIndex] * (StepperPawMax - StepperPawMin) + StepperPawMin;
     Serial.print("Animation step: ");
     Serial.println(animIndex + 1);
-    Serial.print("StepperHead angle: ");
-    Serial.println(stepperHeadAngle);
-    Serial.print("StepperPaw angle: ");
-    Serial.println(stepperPawAngle);
     animIndex++;      
     if (animationStepperHead[animRng][animIndex] == -1 || animationStepperPaw[animRng][animIndex] == -1) {    
       inAnimation = false;
       Serial.println("Animation finished");
-      if (!digitalRead(Switch) == HIGH) {
+      if (digitalRead(Switch) == LOW) {
         digitalWrite(StepperHeadEnablePin, false);
         enterSleep();
       }
